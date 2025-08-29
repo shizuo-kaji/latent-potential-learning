@@ -1,0 +1,46 @@
+data:
+  source: csv
+  csv_path: reports/trajectories.csv  # path to your trajectories CSV
+  system: damped_oscillator          # ignored in CSV mode (kept for eval labels)
+  n: 2                               # observed dimension; must match CSV columns
+  num_trajectories: 0                # unused in CSV mode
+  t_max: 0.0                         # unused in CSV mode
+  dt_mean: 0.0                       # unused in CSV mode
+  dt_std: 0.0                        # unused in CSV mode
+  min_points: 0                      # unused in CSV mode
+  max_points: 0                      # unused in CSV mode
+  noise_std: 0.0
+  train_split: 0.8
+  seed: 42
+
+model:
+  latent_dim: 2
+  hidden_dims: [64, 64]
+  activation: relu
+
+training:
+  batch_size: 256
+  lr: 1.0e-3
+  weight_decay: 1.0e-6
+  epochs: 50
+  device: auto
+  loss_weights:
+    one_step: 1.0
+    recon: 0.1
+  checkpoint_dir: runs/from_csv
+  multi_step_len: 4
+  integration:
+    substeps: 4
+  time_scale:
+    learn: true
+
+visualization:
+  num_trajectories: 6
+  max_points: 200
+  out_dir: reports
+  grid_ncols: 3
+  quiver:
+    nx: 15
+    ny: 15
+    scale: auto
+

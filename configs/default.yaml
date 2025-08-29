@@ -1,0 +1,45 @@
+data:
+  source: synthetic  # synthetic|csv
+  csv_path: null     # path to trajectories.csv when source=csv
+  system: damped_oscillator  # options: damped_oscillator, double_well, lorenz, quadratic_grad, himmelblau_grad
+  n: 2
+  num_trajectories: 200
+  t_max: 10.0
+  dt_mean: 0.05
+  dt_std: 0.01
+  min_points: 20
+  max_points: 30
+  noise_std: 0.0
+  train_split: 0.8
+  seed: 42
+
+model:
+  latent_dim: 4
+  hidden_dims: [64, 64]
+  activation: relu  # relu|tanh|gelu|elu
+
+training:
+  batch_size: 256
+  lr: 1.0e-3
+  weight_decay: 1.0e-6
+  epochs: 100
+  device: auto  # auto|cpu|cuda
+  loss_weights:
+    one_step: 1.0
+    recon: 0.1
+  checkpoint_dir: runs/latest
+  multi_step_len: 4  # if >1, use multi-step rollout loss
+  integration:
+    substeps: 4  # RK4 substeps per dt
+  time_scale:
+    learn: true  # learn scalar s: z' = -s ∇f(z)
+
+visualization:
+  num_trajectories: 6
+  max_points: 200
+  out_dir: reports
+  grid_ncols: 3
+  quiver:
+    nx: 15
+    ny: 15
+    scale: auto  # arrow length scaling; number or auto
