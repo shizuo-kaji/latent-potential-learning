@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Latent Potential Gradient Flow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="page-header">
+    <div class="header-inner">
+      <div>
+        <h1 class="page-title" data-i18n="pageTitle">Latent Potential Gradient Flow</h1>
+        <p class="page-subtitle" data-i18n="subtitle">Conservative latent dynamics, nonlinear observation embedding, and monotone energy decay.</p>
+      </div>
+      <div class="header-actions">
+        <nav class="header-links" aria-label="Documentation links">
+          <a href="https://github.com/shizuo-kaji/latent-potential-learning" target="_blank" rel="noopener noreferrer" data-i18n="repoLink">Repository</a>
+          <a href="https://github.com/shizuo-kaji/latent-potential-learning/blob/main/docs/SYSTEMS.md" target="_blank" rel="noopener noreferrer" data-i18n="systemsLink">SYSTEMS.md</a>
+          <a href="https://github.com/shizuo-kaji/latent-potential-learning/blob/main/docs/CONFIG.md" target="_blank" rel="noopener noreferrer" data-i18n="configLink">CONFIG.md</a>
+        </nav>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" id="lang-en" class="lang-btn active">EN</button>
+          <button type="button" id="lang-ja" class="lang-btn">日本語</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title" data-i18n="panelControls">Potential &amp; Flow Parameters</h2>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="preset-select"><strong data-i18n="presetLabel">Potential Preset</strong></label>
+            <span id="preset-badge" class="badge badge-repo">docs/SYSTEMS.md</span>
+          </div>
+          <select id="preset-select"></select>
+        </div>
+
+        <div id="formula-box" class="formula-box" aria-live="polite"></div>
+        <p id="constants-note" class="note" hidden></p>
+        <p id="clip-note" class="note note-clip" hidden data-i18n="clipNote"></p>
+        <p class="note" data-i18n="nonGradNote"></p>
+
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 12px 0;">
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="param-barrier" data-i18n="paramBarrier">Barrier / Depth (b)</label>
+            <span id="val-barrier" class="mono-val">1.00</span>
+          </div>
+          <input id="param-barrier" type="range" min="0.25" max="2.5" step="0.05" value="1.0">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="param-tilt-x" data-i18n="paramTiltX">Tilt c₁ (z₁ bias)</label>
+            <span id="val-tilt-x" class="mono-val">0.00</span>
+          </div>
+          <input id="param-tilt-x" type="range" min="-1.5" max="1.5" step="0.05" value="0.0">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="param-tilt-y" data-i18n="paramTiltY">Tilt c₂ (z₂ bias)</label>
+            <span id="val-tilt-y" class="mono-val">0.00</span>
+          </div>
+          <input id="param-tilt-y" type="range" min="-1.5" max="1.5" step="0.05" value="0.0">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="param-aniso" data-i18n="paramAniso">Anisotropy (α)</label>
+            <span id="val-aniso" class="mono-val">1.00</span>
+          </div>
+          <input id="param-aniso" type="range" min="0.25" max="2.5" step="0.05" value="1.0">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="param-time-scale" data-i18n="paramTimeScale">Time scale (s)</label>
+            <span id="val-time-scale" class="mono-val">1.00</span>
+          </div>
+          <input id="param-time-scale" type="range" min="0.2" max="2.5" step="0.05" value="1.0">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="param-dt" data-i18n="paramDt">Step size (Δt)</label>
+            <span id="val-dt" class="mono-val">0.030</span>
+          </div>
+          <input id="param-dt" type="range" min="0.005" max="0.08" step="0.005" value="0.03">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="param-substeps" data-i18n="paramSubsteps">RK4 substeps (K)</label>
+            <span id="val-substeps" class="mono-val">6</span>
+          </div>
+          <input id="param-substeps" type="range" min="1" max="16" step="1" value="6">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="param-noise" data-i18n="paramNoise">Noise (σ, additive Gaussian per Δt)</label>
+            <span id="val-noise" class="mono-val">0.00</span>
+          </div>
+          <input id="param-noise" type="range" min="0.0" max="0.6" step="0.02" value="0.0">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="embed-select"><strong data-i18n="embedLabel">Observation Map D(z)</strong></label>
+          </div>
+          <select id="embed-select">
+            <option value="curved_manifold" data-i18n="embedCurved">Curved manifold (fixed nonlinear)</option>
+            <option value="potential_graph" data-i18n="embedGraph">Potential graph (z₁, z₂, f(z))</option>
+          </select>
+        </div>
+
+        <div class="toggles-row">
+          <label><input type="checkbox" id="toggle-field" checked> <span data-i18n="toggleField">Vector field</span></label>
+          <label><input type="checkbox" id="toggle-contours" checked> <span data-i18n="toggleContours">Contours</span></label>
+          <label><input type="checkbox" id="toggle-show-csv" checked> <span data-i18n="toggleShowCsv">Show CSV overlay</span></label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-play" class="btn btn-primary" data-i18n="btnPause">Pause</button>
+          <button type="button" id="btn-reset" class="btn" data-i18n="btnReset">Reset</button>
+          <button type="button" id="btn-seeds" class="btn" data-i18n="btnSeeds">Default Seeds</button>
+          <button type="button" id="btn-clear" class="btn" data-i18n="btnClear">Clear</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title" data-i18n="panelCsv">CSV Trajectory Overlay</h2>
+        </div>
+        <div id="csv-dropzone" class="dropzone">
+          <p style="margin: 0;" data-i18n="csvDropText">Drop a CSV file here (columns z1,z2 or x,y or traj_id,index,t,x0,x1). Parsed locally in the browser.</p>
+          <div class="csv-actions">
+            <label class="btn file-label">
+              <span data-i18n="btnChooseCsv">Choose CSV file</span>
+              <input type="file" id="csv-input" accept=".csv,text/csv">
+            </label>
+            <button type="button" id="btn-export-csv" class="btn" data-i18n="btnExportCsv">Export CSV</button>
+            <button type="button" id="btn-clear-csv" class="btn" data-i18n="btnClearCsv">Clear CSV</button>
+          </div>
+        </div>
+        <p id="csv-status" class="csv-status" aria-live="polite"></p>
+      </section>
+    </aside>
+
+    <div class="main-grid">
+      <div class="top-canvases">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title" data-i18n="panelLatent">Latent Space z ∈ ℝ²</h2>
+            <span class="card-hint" data-i18n="panelLatentHint">Click or drag to launch an RK4 trajectory</span>
+          </div>
+          <div class="canvas-wrap canvas-wrap-latent">
+            <canvas id="latent-canvas"></canvas>
+          </div>
+          <div class="stats-strip">
+            <div class="stat-item">
+              <span class="stat-label" data-i18n="statTrajs">Trajectories</span>
+              <span id="stat-trajs" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label" data-i18n="statTime">Time t</span>
+              <span id="stat-time" class="stat-value">0.00</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label" data-i18n="statMaxDf">max Δf step</span>
+              <span id="stat-max-df" class="stat-value">0.00e+0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label" data-i18n="statStatus">Decay check</span>
+              <span id="stat-status" class="stat-value stat-ok">monotone</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title" data-i18n="panelObserved">Observation Embedding D(z) ∈ ℝ³</h2>
+            <span class="card-hint" data-i18n="panelObservedHint">Drag to rotate projection</span>
+          </div>
+          <div class="canvas-wrap canvas-wrap-observed">
+            <canvas id="observed-canvas"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title" data-i18n="panelEnergy">Energy Decay f(z(t))</h2>
+          <div class="legend-inline">
+            <span><span class="legend-swatch"></span><span data-i18n="legendRk4">RK4 flow</span></span>
+            <span><span class="legend-swatch legend-swatch-dashed"></span><span data-i18n="legendCsv">CSV overlay (dashed)</span></span>
+            <span class="card-hint" data-i18n="panelEnergyHint">Monotone when σ = 0: df/dt = −s‖∇f‖² ≤ 0</span>
+          </div>
+        </div>
+        <div class="canvas-wrap canvas-wrap-energy">
+          <canvas id="energy-canvas"></canvas>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <section class="scheme-section">
+    <div class="card">
+      <img src="assets/scheme.svg" alt="Commutative diagram of encoder E, latent gradient flow Psi_dt, decoder D, and monotone energy decay" class="scheme-img">
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <span data-i18n="footerNote">Zero-build ES2022 client-side simulation. All computation and CSV parsing stay inside your browser.</span>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

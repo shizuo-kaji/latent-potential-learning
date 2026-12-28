@@ -1,6 +1,11 @@
 # Dynamics modelling by a gradient field in a latent space
 
+> **Interactive Web Demo:** [https://shizuo-kaji.github.io/latent-potential-learning/](https://shizuo-kaji.github.io/latent-potential-learning/)  
+> Zero-build client-side visualization (EN / 日本語) of 2D latent potentials $f(z)$, normalized gradient fields $-\nabla f(z)$, RK4 trajectories, nonlinear observation embeddings $D(z) \in \mathbb{R}^3$, monotone energy decay $f(z(t))$, and local CSV trajectory overlays.
+
 This project learns an encoder `E: R^n -> R^m`, a decoder `D: R^m -> R^n`, and a scalar potential `f: R^m -> R` so that observed dynamics in `R^n` are approximated by a latent gradient flow `z' = -∇f(z)`.
+
+![Commutative diagram of encoder E, latent gradient flow Psi_dt, decoder D, and monotone energy decay](docs/assets/scheme.svg)
 
 ## Features
 
@@ -157,3 +162,11 @@ See `configs/*.yaml` and the reference in `docs/CONFIG.md`:
 - Increase `model.hidden_dims` and `training.epochs` for harder systems (e.g., Lorenz, multi-well potentials).
 - Use higher `training.integration.substeps` for larger/irregular `dt`.
 - For multi-dimensional observed states (`n>2`), plots use PCA projection to 2D.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+## Acknowledgments
+
+Portions of the interactive web demo under `docs/`, its schematic diagram, and repository documentation were prepared with AI coding assistance and reviewed numerically and structurally before publication.
